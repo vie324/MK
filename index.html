@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サロン集客実績詳細レポート | M.K Tokyo & W Thema</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #F8FAFC; color: #334155; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            height: 300px; 
+        }
+        @media (min-width: 768px) { .chart-container { height: 320px; } }
+        
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        
+        /* Tab Styles */
+        .tab-btn { position: relative; transition: all 0.2s ease; }
+        .tab-btn.active { background-color: white; border-bottom: 3px solid #D97706; color: #1E293B; font-weight: 700; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .tab-btn.active.theme-w { border-bottom-color: #059669; }
+        .tab-btn.inactive { background-color: #F1F5F9; color: #64748B; }
+        .tab-btn.inactive:hover { background-color: #E2E8F0; }
+
+        /* Funnel Bar Styles */
+        .funnel-bar { height: 40px; border-radius: 6px; display: flex; align-items: center; padding: 0 16px; color: white; font-weight: bold; position: relative; transition: width 1s ease-out; }
+        .funnel-bg { background-color: #F1F5F9; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-slate-800">月次パフォーマンス詳細レポート</h1>
+                <p class="text-xs text-slate-500">対象期間: 2024年12月 - 2025年12月</p>
+            </div>
+            <div class="flex items-center gap-2 bg-orange-50 px-3 py-1.5 rounded-lg border border-orange-100">
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                <span class="text-sm font-bold text-orange-700">コンサル開始: 2025年7月</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- Tabs -->
+        <div class="flex space-x-2 mb-6">
+            <button onclick="switchTab('mk')" id="btn-mk" class="tab-btn active w-1/2 py-4 rounded-t-xl text-lg flex flex-col items-center justify-center">
+                <span>M.K Tokyo</span>
+                <span class="text-xs font-normal mt-1 opacity-70">集客・単価の安定成長</span>
+            </button>
+            <button onclick="switchTab('w')" id="btn-w" class="tab-btn inactive theme-w w-1/2 py-4 rounded-t-xl text-lg flex flex-col items-center justify-center">
+                <span>W Thema</span>
+                <span class="text-xs font-normal mt-1 opacity-70">認知拡大・新規獲得フェーズ</span>
+            </button>
+        </div>
+
+        <!-- M.K Tokyo Content -->
+        <div id="content-mk" class="space-y-6 animate-fade-in block">
+            
+            <!-- Row 1: PV Analysis -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- TOP PV -->
+                <div class="bg-white p-5 rounded-2xl card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-600 p-1.5 rounded text-xs">閲覧</span>
+                            TOPページPV
+                        </h3>
+                        <span class="text-xs text-slate-400">サロン実績 vs エリア平均</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mkTopPvChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Coupon PV -->
+                <div class="bg-white p-5 rounded-2xl card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-600 p-1.5 rounded text-xs">検討</span>
+                            クーポンページPV
+                        </h3>
+                        <span class="text-xs text-slate-400">サロン実績 vs エリア平均</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mkCouponPvChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Customer & Price -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Customer Composition -->
+                <div class="bg-white p-5 rounded-2xl card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="bg-green-100 text-green-600 p-1.5 rounded text-xs">集客</span>
+                            新規・既存 来店客数
+                        </h3>
+                        <span class="text-xs text-slate-400">積み上げグラフ</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mkCustomerChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Unit Price -->
+                <div class="bg-white p-5 rounded-2xl card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="bg-yellow-100 text-yellow-600 p-1.5 rounded text-xs">売上</span>
+                            客単価 推移
+                        </h3>
+                        <span class="text-xs text-slate-400">円 (JPY)</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mkPriceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- W Thema Content -->
+        <div id="content-w" class="space-y-6 animate-fade-in hidden">
+            <!-- Row 1: PV Analysis -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- TOP PV -->
+                <div class="bg-white p-5 rounded-2xl card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">TOPページPV</h3>
+                        <span class="text-xs text-slate-400">サロン実績 vs エリア平均</span>
+                    </div>
+                    <div class="chart-container"><canvas id="wTopPvChart"></canvas></div>
+                </div>
+                <!-- Coupon PV -->
+                <div class="bg-white p-5 rounded-2xl card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">クーポンページPV</h3>
+                        <span class="text-xs text-slate-400">サロン実績 vs エリア平均</span>
+                    </div>
+                    <div class="chart-container"><canvas id="wCouponPvChart"></canvas></div>
+                </div>
+            </div>
+            <!-- Row 2: Customer & Price -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Customer -->
+                <div class="bg-white p-5 rounded-2xl card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">新規・既存 来店客数</h3>
+                        <span class="text-xs text-slate-400">積み上げグラフ</span>
+                    </div>
+                    <div class="chart-container"><canvas id="wCustomerChart"></canvas></div>
+                </div>
+                <!-- Price -->
+                <div class="bg-white p-5 rounded-2xl card-shadow border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">客単価 推移</h3>
+                        <span class="text-xs text-slate-400">円 (JPY)</span>
+                    </div>
+                    <div class="chart-container"><canvas id="wPriceChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYSIS SECTION -->
+        <section class="mt-12 pt-10 border-t border-dashed border-slate-300">
+            <div class="mb-8 text-center md:text-left">
+                <h2 class="text-2xl font-bold text-slate-800 flex items-center justify-center md:justify-start gap-3">
+                    <span class="w-2 h-8 bg-slate-800 rounded-full"></span>
+                    コンサルティング分析サマリー & 今後の課題
+                </h2>
+                <p class="mt-2 text-slate-600">
+                    集客力（PV）は圧倒的な成果が出ていますが、<strong class="text-red-600 bg-red-50 px-2 py-0.5 rounded">予約への「決定率」</strong>に明確な改善余地が見つかりました。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- 1. Gap Analysis (Percentage Highlight) -->
+                <div class="bg-gradient-to-br from-orange-50 to-white p-6 rounded-2xl border border-orange-100 shadow-sm">
+                    <h3 class="font-bold text-lg text-orange-800 mb-6 flex items-center gap-2">
+                        <span class="text-2xl">🏆</span> エリア平均との圧倒的「乖離」
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Card A -->
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                            <div class="text-xs text-slate-500 font-bold mb-1">M.K Tokyo: TOP PV</div>
+                            <div class="text-3xl font-bold text-slate-800 mb-1">1.68<span class="text-lg font-normal">倍</span></div>
+                            <div class="text-xs font-bold text-green-600 bg-green-50 inline-block px-2 py-1 rounded">
+                                平均より +68.7%
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-2 text-right">※2025年12月実績</p>
+                        </div>
+                        
+                        <!-- Card B -->
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                            <div class="text-xs text-slate-500 font-bold mb-1">M.K Tokyo: クーポン PV</div>
+                            <div class="text-3xl font-bold text-slate-800 mb-1">1.90<span class="text-lg font-normal">倍</span></div>
+                            <div class="text-xs font-bold text-green-600 bg-green-50 inline-block px-2 py-1 rounded">
+                                平均より +90.0%
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-2 text-right">※2025年12月実績</p>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+                        ご覧の通り、<strong>「集客の入り口」は完璧に勝っています。</strong><br>
+                        コンサル導入により、エリア内の競合店と比較しても2倍近いユーザーが貴店のクーポンページに到達しています。
+                    </p>
+                </div>
+
+                <!-- 2. Hypothesis & Funnel (The Issue) -->
+                <div class="bg-white p-6 rounded-2xl border-l-4 border-red-500 shadow-md">
+                    <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center justify-between">
+                        <span>⚠️ 課題仮説：決定率のボトルネック</span>
+                        <span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded">要改善</span>
+                    </h3>
+                    
+                    <p class="text-sm text-slate-600 mb-6">
+                        PVは伸びているのに予約が比例して伸びないのは、<br>
+                        <strong>「クーポンを見た後に、予約せず離脱しているお客様」</strong>が多いためです。
+                    </p>
+
+                    <!-- Funnel Visual -->
+                    <div class="space-y-2">
+                        <!-- Step 1 -->
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>TOPページ閲覧</span>
+                            <span class="text-green-600">8,288 PV (平均比 168%)</span>
+                        </div>
+                        <div class="funnel-bg">
+                            <div class="funnel-bar bg-green-500" style="width: 100%">OK: 認知獲得</div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>クーポンページ閲覧</span>
+                            <span class="text-green-600">5,296 PV (平均比 190%)</span>
+                        </div>
+                        <div class="funnel-bg">
+                            <div class="funnel-bar bg-green-500" style="width: 64%">OK: 興味関心</div>
+                        </div>
+                        
+                        <!-- Step 3 (Problem) -->
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-red-600">予約成立</span>
+                            <span class="text-red-600">149件 (CVR低下)</span>
+                        </div>
+                        <div class="funnel-bg relative">
+                            <!-- Expected -->
+                            <div class="absolute top-0 left-0 h-full border-2 border-dashed border-red-300 flex items-center pl-2 text-xs text-red-400 font-bold z-10 w-[12%]">
+                                <span class="bg-white/80 px-1 ml-12">本来ならここまで取れる</span>
+                            </div>
+                            <!-- Actual -->
+                            <div class="funnel-bar bg-red-500" style="width: 3%">課題</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 bg-slate-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-sm text-slate-700 mb-2">今後のアクションプラン</h4>
+                        <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside">
+                            <li>
+                                <strong>「おまかせ時間予約」の拡充と価格の見える化:</strong>
+                                <br><span class="pl-4 inline-block text-slate-500">バリエーションを増やし、「新規/全員」「マツエク本数目安」ごとの参考価格を明記。予約時の「いくらかかるかわからない」不安を解消し、機会損失を防ぐ。</span>
+                            </li>
+                            <li>
+                                <strong>新規クーポンのバリエーション強化:</strong>
+                                <br><span class="pl-4 inline-block text-slate-500">ターゲットやメニュー別の新規クーポンを増設。選択肢を増やすことで、クーポンページでの「自分に合うものがない」という離脱を防ぐ。</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            &copy; 2025 Salon Consulting Report.
+        </div>
+    </footer>
+
+    <script>
+        // --- CONSTANTS & DATA ---
+        const months = ['24/12', '25/01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+        const consultAnnotation = {
+            type: 'line',
+            scaleID: 'x',
+            value: '07', // 2025/07
+            borderColor: '#F97316',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            label: { content: 'コンサル開始', enabled: true, position: 'top', backgroundColor: '#F97316', color: 'white', font: { size: 10 } }
+        };
+
+        const mkData = {
+            topPv: [8923, 21458, 11775, 11831, 9863, 10830, 9582, 15650, 13367, 11141, 14092, 11436, 8288],
+            topPvAvg: [7224, 13396, 8642, 8579, 8460, 10188, 8218, 10648, 7948, 7568, 8756, 6498, 4911],
+            couponPv: [6459, 13994, 8079, 7722, 6642, 7746, 6622, 10322, 8620, 7532, 9306, 7392, 5296],
+            couponPvAvg: [4358, 8076, 5269, 5146, 4912, 6025, 4998, 6219, 4692, 4366, 4974, 3716, 2787],
+            newCust: [237, 300, 156, 227, 175, 150, 174, 234, 272, 194, 211, 196, 149],
+            existCust: [530, 503, 485, 575, 575, 560, 573, 610, 634, 643, 692, 661, 457],
+            price: [6899, 6881, 6974, 7046, 6922, 7204, 7039, 7100, 7025, 7233, 7339, 7301, 7395]
+        };
+
+        const wData = {
+            topPv: [770, 1470, 572, 477, 709, 944, 881, 1486, 1939, 1565, 1952, 1627, 1139],
+            topPvAvg: [2435, 4694, 3309, 3373, 3363, 4127, 3280, 4090, 3133, 3110, 3438, 2767, 2009],
+            couponPv: [399, 846, 298, 245, 259, 511, 488, 685, 877, 793, 986, 978, 642],
+            couponPvAvg: [1347, 2651, 1782, 1821, 1744, 2244, 1855, 2184, 1713, 1651, 1784, 1564, 1122],
+            newCust: [12, 11, 0, 0, 7, 16, 6, 28, 8, 22, 15, 16, 28],
+            existCust: [17, 0, 0, 10, 0, 11, 0, 8, 5, 8, 5, 8, 5],
+            price: [6752, 6107, 0, 0, 4565, 4300, 5813, 5500, 5740, 6769, 7111, 6839, 6015]
+        };
+
+        // --- CHART HELPERS ---
+        Chart.defaults.font.family = "'Noto Sans JP', sans-serif";
+        Chart.defaults.color = '#64748B';
+
+        function createComparisonChart(ctx, label1, data1, label2, data2, color) {
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        { label: label1, data: data1, borderColor: color, backgroundColor: color, borderWidth: 2, tension: 0.2, pointRadius: 3 },
+                        { label: label2, data: data2, borderColor: '#94A3B8', borderWidth: 2, borderDash: [4, 4], tension: 0.2, pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' }, annotation: { annotations: { line1: consultAnnotation } } },
+                    scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#F1F5F9' } } }
+                }
+            });
+        }
+
+        function createStackedBarChart(ctx, newLabel, newData, existLabel, existData, colorPrimary, colorSecondary) {
+            return new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                        { label: newLabel, data: newData, backgroundColor: colorPrimary, stack: 'Stack 0' },
+                        { label: existLabel, data: existData, backgroundColor: colorSecondary, stack: 'Stack 0' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' }, annotation: { annotations: { line1: consultAnnotation } } },
+                    scales: { x: { grid: { display: false }, stacked: true }, y: { beginAtZero: true, grid: { color: '#F1F5F9' }, stacked: true } }
+                }
+            });
+        }
+
+        function createPriceChart(ctx, label, data, color) {
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{ label: label, data: data, borderColor: color, backgroundColor: color.replace(')', ', 0.1)').replace('rgb', 'rgba'), borderWidth: 2, fill: true, tension: 0.3 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, annotation: { annotations: { line1: consultAnnotation } }, tooltip: { callbacks: { label: (c) => '¥' + c.raw.toLocaleString() } } },
+                    scales: { x: { grid: { display: false } }, y: { beginAtZero: false, grid: { color: '#F1F5F9' }, ticks: { callback: (v) => '¥' + v.toLocaleString() } } }
+                }
+            });
+        }
+
+        // --- RENDER LOGIC ---
+        let mkCharts = {}, wCharts = {};
+
+        function renderMkCharts() {
+            if (mkCharts.top) return;
+            mkCharts.top = createComparisonChart(document.getElementById('mkTopPvChart').getContext('2d'), 'M.K Tokyo', mkData.topPv, 'エリア平均', mkData.topPvAvg, '#D97706');
+            mkCharts.coupon = createComparisonChart(document.getElementById('mkCouponPvChart').getContext('2d'), 'M.K Tokyo', mkData.couponPv, 'エリア平均', mkData.couponPvAvg, '#D97706');
+            mkCharts.cust = createStackedBarChart(document.getElementById('mkCustomerChart').getContext('2d'), '新規', mkData.newCust, '既存', mkData.existCust, '#F59E0B', '#E2E8F0');
+            mkCharts.price = createPriceChart(document.getElementById('mkPriceChart').getContext('2d'), '客単価', mkData.price, '#D97706');
+        }
+
+        function renderWCharts() {
+            if (wCharts.top) return;
+            wCharts.top = createComparisonChart(document.getElementById('wTopPvChart').getContext('2d'), 'W Thema', wData.topPv, 'エリア平均', wData.topPvAvg, '#059669');
+            wCharts.coupon = createComparisonChart(document.getElementById('wCouponPvChart').getContext('2d'), 'W Thema', wData.couponPv, 'エリア平均', wData.couponPvAvg, '#059669');
+            wCharts.cust = createStackedBarChart(document.getElementById('wCustomerChart').getContext('2d'), '新規', wData.newCust, '既存', wData.existCust, '#10B981', '#E2E8F0');
+            wCharts.price = createPriceChart(document.getElementById('wPriceChart').getContext('2d'), '客単価', wData.price, '#059669');
+        }
+
+        function switchTab(salon) {
+            if (salon === 'mk') {
+                document.getElementById('content-mk').classList.remove('hidden');
+                document.getElementById('content-w').classList.add('hidden');
+                document.getElementById('btn-mk').classList.add('active');
+                document.getElementById('btn-mk').classList.remove('inactive');
+                document.getElementById('btn-w').classList.remove('active');
+                document.getElementById('btn-w').classList.add('inactive');
+                renderMkCharts();
+            } else {
+                document.getElementById('content-mk').classList.add('hidden');
+                document.getElementById('content-w').classList.remove('hidden');
+                document.getElementById('btn-w').classList.add('active');
+                document.getElementById('btn-w').classList.remove('inactive');
+                document.getElementById('btn-mk').classList.remove('active');
+                document.getElementById('btn-mk').classList.add('inactive');
+                setTimeout(renderWCharts, 10);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { renderMkCharts(); });
+    </script>
+</body>
+</html>
